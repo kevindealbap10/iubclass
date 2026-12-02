@@ -9,6 +9,8 @@ import { autenticadoGuard, autenticadoMatch } from './guards';
 //    /s11/perfil   -> PerfilVista      canActivate: la ruta coincide y el guard decide
 //    /s11/tareas   -> TareasProtegidas canMatch: sin sesión, la ruta no coincide y el
 //                                      componente no se descarga
+//    /s11/nest/…   -> Angular + NestJS: login, CRUD de estudiantes y auditoría contra
+//                     el backend api-nest (nest/nest.routes.ts)
 // =============================================================================
 
 export const S11_ROUTES: Routes = [
@@ -26,6 +28,7 @@ export const S11_ROUTES: Routes = [
         path: 'tareas', title: 'S11 · Tareas', canMatch: [autenticadoMatch],
         loadComponent: () => import('./tareas/tareas-protegidas').then((m) => m.TareasProtegidas),
       },
+      { path: 'nest', loadChildren: () => import('./nest/nest.routes').then((m) => m.NEST_ROUTES) },
     ],
   },
 ];

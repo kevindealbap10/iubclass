@@ -91,3 +91,81 @@ Comprobado con un servidor de archivos estáticos sobre `dist/iubClase/browser`:
 200 (está prerenderizada) y `/s10/tareas` y `/s11/tareas` responden 404 al recargar. Con *fallback* a
 `index.csr.html`, las dos responden 200. La alternativa sin tocar el servidor es `withHashLocation()` en
 `app.config.ts`: las direcciones pasan a ser `/#/s10/tareas`.
+
+## Angular + NestJS
+
+Ruta `/s11/nest` (pestaña «S11 · Angular + Nest» de la barra superior, o «4 · Angular + NestJS» dentro de `/s11`).
+La aplicación Angular consume el backend NestJS de `api-nest/`: login con token JWT, CRUD de `estudiantes` sobre la
+base local PGlite y auditoría que escribe un disparador de la base. La primera vez se instala el backend con
+`npm --prefix api-nest install`.
+
+### Cómo arrancar
+
+```
+# Terminal 1 · backend NestJS en http://localhost:3001 (crea la base en api-nest/datos/pglite)
+npm run api:nest
+# Terminal 2 · Angular; el proxy envía /nest/... a localhost:3001 y quita el prefijo
+npx ng serve
+# http://localhost:4200/s11/nest con F12 > Red (filtro Fetch/XHR)
+```
+
+`ng serve` lee `proxy.conf.json` solo al arrancar: si ya estaba en marcha antes de agregar la entrada `/nest`, se
+detiene con Ctrl+C y se inicia otra vez. Sin ese reinicio, `/nest/auth/login` responde 404.
+
+| Correo | Clave | Rol | Puede |
+|---|---|---|---|
+| `docente@lab.local` | `Docente.2026` | docente | todo, incluidos borrar y ver la auditoría |
+| `estudiante@lab.local` | `Estudiante.2026` | estudiante | listar, crear y editar |
+
+### Archivos
+
+| Archivo | Qué muestra |
+|---|---|
+| `src/app/s11/nest/nest-sesion.service.ts` | Sesión con signals: `token`, `usuario`, `rol`, `estaAutenticado`, `esDocente`; `sessionStorage`; `describirError()` |
+| `src/app/s11/nest/nest.interceptor.ts` | `nestInterceptor`: Bearer solo en URL `/nest`; 401 cierra la sesión y lleva al login; 403 deja el aviso |
+| `src/app/s11/nest/nest.guards.ts` | `sesionNestGuard` y la *factory* `rolGuard('docente')` |
+| `src/app/s11/nest/nest.routes.ts` | Rutas `login`, `estudiantes`, `auditoria` y `no-autorizado` con sus guards |
+| `src/app/s11/nest/nest-api.service.ts` | `POST`, `PATCH` y `DELETE` con `observe: 'response'` para mostrar el código HTTP |
+| `src/app/s11/nest/login/nest-login.ts` | Formulario reactivo y acceso rápido con los dos usuarios de prueba |
+| `src/app/s11/nest/estudiantes/nest-estudiantes.ts` | Lista con `httpResource`, formulario de alta y edición, borrado con confirmación |
+| `src/app/s11/nest/auditoria/nest-auditoria.ts` | Tabla de `GET /auditoria`: usuario, operación, fecha, datos antes y después |
+| `src/app/s11/interceptores.ts` | `esRutaProtegida` excluye `/nest`: los interceptores de dummyjson no tocan las peticiones a Nest |
+
+### Mapa de piezas frontend ↔ backend
+
+| Angular (`src/app/s11/nest/`) | NestJS (`api-nest/src/`) y base | Qué controla cada lado |
+|---|---|---|
+| `nestInterceptor` agrega `Authorization: Bearer` | `JwtAuthGuard` (global) verifica firma y vencimiento | sin token válido el backend responde 401; el interceptor cierra la sesión |
+| `sesionNestGuard` | `JwtAuthGuard` | el guard decide si se muestra la vista; el backend decide si entrega los datos |
+| `rolGuard('docente')` | `RolesGuard` + `@Roles('docente')` | la vista de auditoría no se abre con rol estudiante; la petición directa recibe 403 |
+| Validadores del formulario (`required`, `min`, `max`, `pattern`) | DTO con `class-validator` + `ValidationPipe` | el formulario evita el viaje; el DTO responde 400 si el dato llega mal por cualquier vía |
+| Mensaje 422 mostrado en la vista | disparador BEFORE `fn_validar_estudiante` (SQLSTATE P0001) | la regla «nombre y apellido» vive en la base y protege la tabla aunque se escriba sin la API |
+| Mensaje 409 mostrado en la vista | `PRIMARY KEY` y `FOREIGN KEY` (SQLSTATE 23505 y 23503) | id repetido, programa inexistente o estudiante con matrículas |
+| Vista de auditoría | disparador AFTER `trg_estudiantes_auditar` | cada INSERT, UPDATE y DELETE deja una fila con el correo del token |
+
+El botón «Borrar» se muestra también con rol estudiante. Ocultarlo sería una comodidad de la interfaz, no un control
+de acceso: cualquiera puede enviar `DELETE /estudiantes/1` con curl o desde F12. El control real es `RolesGuard` en el
+backend, que responde 403 sin importar de dónde venga la petición. El guard del frontend no reemplaza al del backend.
+
+### Recorrido de demostración
+
+Resultados verificados el 2 de diciembre de 2026 con la base semilla (8 estudiantes).
+
+| Paso | Resultado esperado |
+|---|---|
+| Abrir `/s11/nest/estudiantes` sin sesión | la barra queda en `/s11/nest/login?returnUrl=%2Fs11%2Fnest%2Festudiantes`; no sale ninguna petición |
+| «Entrar como estudiante» | POST `/nest/auth/login` 200; vuelve a Estudiantes con 8 filas; barra «rol estudiante» |
+| Crear id 950, nombre `Ana` | `422 · El nombre «Ana» debe incluir al menos un nombre y un apellido (SQLSTATE P0001)` |
+| Crear id 950, nombre `Laura Gómez Pérez` | `201 · Estudiante 950 creado como «Laura Gómez Pérez»`; la lista pasa a 9 filas |
+| Crear otra vez el id 950 | `409 · duplicate key value violates unique constraint "estudiantes_pkey" (SQLSTATE 23505)` |
+| Semestre 11 y casilla «Enviar aunque el formulario sea inválido» | `400 · semestre debe estar entre 1 y 10` (mensaje del DTO) |
+| Editar 950, semestre 5 | `200 · Estudiante 950 actualizado: «Laura Gómez Pérez», semestre 5` |
+| Borrar 950 con rol estudiante | `403 · Esta ruta exige el rol docente; su rol es estudiante`; el aviso se repite en la barra superior |
+| Pestaña «Auditoría (docente)» con rol estudiante | `rolGuard` lleva a `/s11/nest/no-autorizado?requerido=docente&ruta=%2Fs11%2Fnest%2Fauditoria` |
+| Cerrar sesión, «Entrar como docente», borrar 950 | `204 · Estudiante 950 borrado` |
+| Auditoría con rol docente | primera fila: `DELETE · estudiantes/950 · docente@lab.local`, con la fila completa en «Datos antes» y `null` en «Datos después»; debajo, el UPDATE y el INSERT de `estudiante@lab.local` |
+| F12 > Aplicación > Almacenamiento de sesión: alterar los últimos caracteres de `access_token` y recargar | 401; el login muestra «La sesión se cerró: 401 · Token inválido: la firma no coincide» |
+| `http://localhost:4200/nest/estudiantes` en una pestaña nueva | 401 `{"estado":401,"mensaje":"Falta el encabezado Authorization: Bearer <token>"}` |
+
+En la bitácora de `/s11` (parte inferior) quedan anotadas también las peticiones a `/nest/...`, porque
+`registroInterceptor` registra todas las peticiones; `nestInterceptor` es el último de la lista en `app.config.ts`.

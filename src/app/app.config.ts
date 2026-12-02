@@ -6,6 +6,7 @@ import { routes } from './app.routes';
 import { provideClientHydration } from '@angular/platform-browser';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { registroInterceptor, reintentoInterceptor, renovacionInterceptor, tokenInterceptor } from './s11/interceptores';
+import { nestInterceptor } from './s11/nest/nest.interceptor';
 
 // S03 · Configuración regional es-CO (diapositiva 21).
 // registerLocaleData carga los datos de formato de Colombia; LOCALE_ID los
@@ -29,6 +30,8 @@ export const appConfig: ApplicationConfig = {
     // S10 · HttpClient. En Angular 22 ya está disponible en root y usa fetch por defecto;
     // provideHttpClient() se declara para configurarlo.
     // S11 · Interceptores funcionales, en orden: el primero es el más externo (diapositiva 9).
-    provideHttpClient(withInterceptors([renovacionInterceptor, registroInterceptor, reintentoInterceptor, tokenInterceptor])),
+    // S11 · Angular + NestJS: nestInterceptor solo actúa sobre URL /nest (backend api-nest, puerto 3001).
+    // Va después de registro para que la bitácora de /s11 también anote las peticiones a Nest.
+    provideHttpClient(withInterceptors([renovacionInterceptor, registroInterceptor, reintentoInterceptor, tokenInterceptor, nestInterceptor])),
   ]
 };

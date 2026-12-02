@@ -40,6 +40,7 @@ import { SesionService } from './sesion.service';
       <a routerLink="login" routerLinkActive="activo" class="opcion">1 · Login</a>
       <a routerLink="perfil" routerLinkActive="activo" class="opcion">2 · Perfil (canActivate)</a>
       <a routerLink="tareas" routerLinkActive="activo" class="opcion">3 · Tareas (canMatch)</a>
+      <a routerLink="nest" routerLinkActive="activo" class="opcion">4 · Angular + NestJS</a>
     </nav>
     <section class="mt-4 rounded-xl border-2 border-dashed border-cyan-500 bg-white p-5">
       <router-outlet />

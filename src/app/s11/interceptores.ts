@@ -38,8 +38,9 @@ export class Bitacora {
   }
 }
 
-/** Rutas que exigen token: /auth/… excepto login y refresh. El resto de la API es pública. */
-export const esRutaProtegida = (url: string) => /\/auth\/(?!login|refresh)/.test(url);
+/** Rutas que exigen token: /auth/… excepto login y refresh. El resto de la API es pública.
+ *  Las URL /nest/… son del backend NestJS y las atiende nestInterceptor (s11/nest/). */
+export const esRutaProtegida = (url: string) => !url.startsWith('/nest') && /\/auth\/(?!login|refresh)/.test(url);
 
 /** Los ejemplos de la clase solo actúan sobre las peticiones de las vistas de /s11. Así no
  *  interfieren con otra sección del mismo repositorio que tenga su propio login (Taller 10). */

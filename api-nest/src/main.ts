@@ -31,7 +31,7 @@ async function iniciar() {
   }
   const app = configurar(await NestFactory.create<NestExpressApplication>(AppModule));
   app.enableShutdownHooks(); // cierra PGlite con orden al detener el servidor (Ctrl+C)
-  const puerto = Number(process.env.PORT) || 3000;
+  const puerto = Number(process.env.PORT) || 3001; // 3001: el proxy /nest de ng serve apunta aquí; 3000 es npm run api
   await app.listen(puerto);
   logger.log(`Servidor COM32 S11 (NestJS) escuchando en http://localhost:${puerto}`);
 }
