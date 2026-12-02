@@ -1,0 +1,17 @@
+# =============================================================================
+#  Configuración opcional en YAML · equivalente a application.yml de Spring
+# -----------------------------------------------------------------------------
+#  Copie este archivo como config/aplicacion.yml para usarlo. Si una propiedad
+#  está también en .env o en el entorno del sistema, gana esa (igual que en
+#  Spring, donde la variable de entorno pisa a application.yml).
+# =============================================================================
+servidor:
+  puerto: 3001
+
+db:
+  dir: ./datos/pglite
+  pgPuerto: 5433
+
+jwt:
+  secreto: cambie-este-secreto-por-un-texto-largo-y-aleatorio
+  minutos: 30

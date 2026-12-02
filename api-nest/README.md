@@ -276,3 +276,18 @@ Cada cambio hecho desde Angular aparece en `auditoria` con el correo de quien lo
 
 `PG_PUERTO=0` desactiva este puerto; `PG_PUERTO=5440` lo cambia. Mientras DBeaver está conectado,
 la API sigue funcionando: PGlite atiende las consultas de ambos en orden.
+
+
+## Configuración (.env) · equivalente a application.yml de Spring
+
+| Spring | Este proyecto |
+|---|---|
+| `application.properties` / `application.yml` | `.env` (y, opcional, `config/aplicacion.yml`) |
+| `@ConfigurationProperties` | `src/config/configuracion.ts` (propiedades agrupadas y tipadas) |
+| `@Value("${jwt.secreto}")`, `Environment` | `ConfigService.get('jwt.secreto')`, inyectado por constructor |
+| La variable de entorno pisa a `application.yml` | Igual: entorno > `.env` > `config/aplicacion.yml` > valor por defecto |
+
+Primera vez: copie `.env.example` como `.env` y cambie `JWT_SECRETO`. El `.env` no se sube al
+repositorio. Propiedades: `PORT` (3001), `DB_DIR` (`./datos/pglite`), `PG_PUERTO` (5433),
+`JWT_SECRETO`, `JWT_MINUTOS` (30). Para usar YAML, copie `config/aplicacion.example.yml` como
+`config/aplicacion.yml`. `ConfigModule.forRoot()` en `app.module.ts` carga todo al arrancar.

@@ -5,9 +5,9 @@
 //
 // PGlite es PostgreSQL compilado a WebAssembly: corre dentro del mismo proceso
 // de Node, sin servidor aparte ni puerto TCP. Por eso funciona en StackBlitz.
-//   DB_DIR=./datos/pglite  base guardada en disco (valor por defecto)
-//   DB_DIR=memoria         base en memoria: se pierde al detener el proceso
-//                          (la usan las pruebas e2e)
+//   db.dir (DB_DIR en .env) = ./datos/pglite  base guardada en disco (por defecto)
+//                           = memoria         base en memoria: se pierde al
+//                                             detener el proceso (pruebas e2e)
 //
 // Dos métodos públicos:
 //   consulta(sql, params)        una sentencia; devuelve las filas
@@ -19,12 +19,14 @@
 //                                completa, incluida la fila de auditoría.
 //
 // Ver la base con un cliente gráfico (DBeaver, pgAdmin, psql):
-//   PG_PUERTO=5433 (valor por defecto) abre el protocolo de PostgreSQL en
+//   db.pgPuerto (PG_PUERTO en .env, por defecto 5433) abre el protocolo de PostgreSQL en
 //   127.0.0.1:5433 sobre la MISMA base que usa la API (pglite-socket).
 //   Conexión: host 127.0.0.1 · puerto 5433 · base postgres · usuario postgres ·
 //   sin contraseña · SSL desactivado. PG_PUERTO=0 lo desactiva.
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { PGlite } from '@electric-sql/pglite';
+import { Configuracion } from '../config/configuracion';
 import { PGLiteSocketServer } from '@electric-sql/pglite-socket';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -43,9 +45,11 @@ export class DbService implements OnModuleInit, OnModuleDestroy {
   private db: PGlite;
   private socket?: PGLiteSocketServer;
 
+  constructor(private readonly config: ConfigService<Configuracion, true>) {}
+
   // Nest llama a onModuleInit antes de aceptar peticiones.
   async onModuleInit() {
-    const dir = process.env.DB_DIR || './datos/pglite';
+    const dir = this.config.get('db.dir', { infer: true });
     if (dir === 'memoria') {
       this.db = new PGlite();
     } else {
@@ -71,7 +75,7 @@ export class DbService implements OnModuleInit, OnModuleDestroy {
   // Expone la misma base por el protocolo de PostgreSQL para verla con DBeaver.
   // No se abre en las pruebas (base en memoria) ni con PG_PUERTO=0.
   private async abrirPuertoPostgres(dir: string) {
-    const puerto = Number(process.env.PG_PUERTO ?? 5433);
+    const puerto = this.config.get('db.pgPuerto', { infer: true });
     if (!puerto || dir === 'memoria') return;
     try {
       this.socket = new PGLiteSocketServer({ db: this.db, port: puerto, host: '127.0.0.1' });
