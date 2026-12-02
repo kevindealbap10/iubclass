@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consola de pruebas COM32</title>
+<style>
+  :root { --tinta: #121023; --naranja: #E39037; --gris: #5B5A6E; --fondo: #F6F5F2; --ok: #2E7D50; --mal: #B3261E; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, sans-serif; color: var(--tinta); background: var(--fondo); }
+  header { background: var(--tinta); color: #fff; padding: 12px 20px; border-bottom: 4px solid var(--naranja); }
+  header h1 { margin: 0; font-size: 18px; }
+  header p { margin: 2px 0 0; font-size: 13px; color: #d7d6e0; }
+  main { display: grid; grid-template-columns: minmax(300px, 420px) 1fr; gap: 16px; padding: 16px 20px; }
+  section { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 14px; }
+  h2 { margin: 0 0 8px; font-size: 15px; }
+  label { display: block; font-size: 13px; color: var(--gris); margin-top: 8px; }
+  input, select, textarea { width: 100%; font: 14px ui-monospace, Consolas, monospace; padding: 6px 8px; border: 1px solid #bbb; border-radius: 6px; }
+  textarea { min-height: 110px; }
+  button { margin-top: 10px; padding: 7px 12px; border: 0; border-radius: 6px; background: var(--naranja); color: var(--tinta); font-weight: 600; cursor: pointer; }
+  button.sec { background: #e7e5ee; }
+  .fila { display: flex; gap: 8px; flex-wrap: wrap; }
+  .fila > * { flex: 1; }
+  pre { margin: 0; white-space: pre-wrap; word-break: break-all; font: 13px/1.4 ui-monospace, Consolas, monospace; }
+  #estado { font-weight: 700; margin-bottom: 6px; }
+  .ok { color: var(--ok); } .mal { color: var(--mal); }
+  #carga { font-size: 12px; color: var(--gris); }
+  @media (max-width: 760px) { main { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Consola de pruebas · COM32 S11</h1>
+  <p>Envía peticiones al servidor Express de este proyecto y muestra el estado HTTP y la respuesta.</p>
+</header>
+<main>
+  <div>
+    <section>
+      <h2>1 · Inicio de sesión</h2>
+      <label for="email">Correo</label><input id="email" autocomplete="username">
+      <label for="clave">Contraseña</label><input id="clave" type="password" autocomplete="current-password">
+      <button id="entrar">POST /auth/login</button>
+      <label for="token">Token (JWT) que se envía en Authorization</label>
+      <textarea id="token" style="min-height:70px"></textarea>
+      <div id="carga"></div>
+      <div class="fila">
+        <button class="sec" id="alterar">Alterar el token</button>
+        <button class="sec" id="borrar">Quitar el token</button>
+      </div>
+    </section>
+    <section style="margin-top:16px">
+      <h2>2 · Petición</h2>
+      <div class="fila">
+        <div style="flex:0 0 110px"><label for="metodo">Método</label>
+          <select id="metodo"><option>GET</option><option>POST</option><option>PUT</option><option>DELETE</option></select></div>
+        <div><label for="ruta">Ruta</label><input id="ruta" value="/api/estudiantes"></div>
+      </div>
+      <label for="cuerpo">Cuerpo JSON (POST y PUT)</label>
+      <textarea id="cuerpo">{ "id_estudiante": 9, "nombre": "  Estudiante   de   Prueba ", "cod_programa": "DSW", "semestre": 1 }</textarea>
+      <label><input type="checkbox" id="contoken" checked style="width:auto"> Enviar el token</label>
+      <button id="enviar">Enviar</button>
+    </section>
+  </div>
+  <section>
+    <h2>3 · Respuesta</h2>
+    <div id="estado">Sin peticiones.</div>
+    <pre id="respuesta"></pre>
+  </section>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+
+  function mostrarCarga() {
+    const partes = $('token').value.trim().split('.');
+    if (partes.length !== 3) { $('carga').textContent = ''; return; }
+    try {
+      const c = JSON.parse(atob(partes[1].replace(/-/g, '+').replace(/_/g, '/')));
+      const resta = Math.round(c.exp - Date.now() / 1000);
+      $('carga').textContent = `sub ${c.sub} · email ${c.email} · role ${c.role} · ` +
+        (resta > 0 ? `vence en ${resta} s` : `vencido hace ${-resta} s`);
+    } catch { $('carga').textContent = 'La carga del token no es JSON legible.'; }
+  }
+
+  async function enviar(metodo, ruta, cuerpo, conToken) {
+    const encabezados = { 'Content-Type': 'application/json' };
+    const token = $('token').value.trim();
+    if (conToken && token) encabezados.Authorization = `Bearer ${token}`;
+    const r = await fetch(ruta, { method: metodo, headers: encabezados, body: cuerpo });
+    const texto = await r.text();
+    let salida = texto;
+    try { salida = JSON.stringify(JSON.parse(texto), null, 2); } catch { /* 204 sin cuerpo */ }
+    $('estado').textContent = `${metodo} ${ruta} -> ${r.status} ${r.statusText}`;
+    $('estado').className = r.ok ? 'ok' : 'mal';
+    $('respuesta').textContent = salida || '(sin cuerpo)';
+    return { r, texto };
+  }
+
+  $('entrar').onclick = async () => {
+    const cuerpo = JSON.stringify({ email: $('email').value, password: $('clave').value });
+    const { r, texto } = await enviar('POST', '/auth/login', cuerpo, false);
+    if (r.ok) { $('token').value = JSON.parse(texto).access_token; mostrarCarga(); }
+  };
+  $('alterar').onclick = () => {
+    const t = $('token').value.trim();
+    if (t) $('token').value = t.slice(0, -2) + (t.endsWith('AA') ? 'BB' : 'AA');
+  };
+  $('borrar').onclick = () => { $('token').value = ''; mostrarCarga(); };
+  $('token').oninput = mostrarCarga;
+  $('enviar').onclick = () => {
+    const m = $('metodo').value;
+    const cuerpo = (m === 'POST' || m === 'PUT') ? $('cuerpo').value : undefined;
+    enviar(m, $('ruta').value, cuerpo, $('contoken').checked);
+  };
+  setInterval(mostrarCarga, 5000);
+</script>
+</body>
+</html>

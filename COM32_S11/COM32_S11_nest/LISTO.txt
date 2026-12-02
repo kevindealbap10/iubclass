@@ -1,0 +1,45 @@
+COM32 S11 · Laboratorio NestJS + PGlite · LISTO (miércoles 2 de diciembre de 2026)
+
+Estado: construido y probado. npm run build sin errores; npm run test:e2e 25 de 25; npm run prueba 21 de 21
+contra el servidor real en el puerto 3300 con base en disco; datos conservados tras detener y reiniciar.
+
+Cambios respecto del contrato: ver la primera sección de README.md. Los que afectan el material:
+  - El disparador BEFORE tiene una regla nueva de INSERT: nombre normalizado con al menos dos palabras.
+    Es la que produce el 422 de POST: «El nombre «Ana» debe incluir al menos un nombre y un apellido».
+    La regla de UPDATE se mantiene: «El semestre del estudiante 9 no puede bajar de 2 a 1».
+  - Cuerpo de todos los errores: { "estado": 4xx, "mensaje": "...", "codigo": "P0001", "detalle": "..." }
+    (codigo y detalle solo en errores de PostgreSQL; con el ValidationPipe, mensaje es una lista).
+  - start:dev = node --watch -r ts-node/register src/main.ts (sin CLI de Nest). Pruebas con node:test + supertest.
+  - Sin .env arranca con un secreto de desarrollo y lo advierte en consola.
+
+Archivos de código clave (leer desde aquí para diapositivas y guía):
+  src/main.ts                               ValidationPipe global, filtro global, public/, configurar()
+  src/app.module.ts                         módulos y RegistroMiddleware con forRoutes('*')
+  src/comun/registro.middleware.ts          middleware (método, ruta, estado, ms, usuario)
+  src/comun/pg-excepcion.filter.ts          filtro: HttpException y SQLSTATE -> HTTP (P0001 422, 23505/23503 409, 23514 400)
+  src/comun/publico.decorator.ts            @Publico()
+  src/comun/roles.decorator.ts              @Roles('docente', ...)
+  src/db/db.service.ts                      PGlite, consulta(), comoUsuario() con set_config('app.usuario', ..., true)
+  src/db/db.module.ts                       módulo global
+  src/auth/auth.module.ts                   JwtModule.registerAsync y los dos APP_GUARD en orden
+  src/auth/jwt-auth.guard.ts                401: falta, mal formado, firma alterada, vencido
+  src/auth/roles.guard.ts                   403 por rol
+  src/auth/auth.service.ts                  login con bcryptjs, registro, carga del token {sub, correo, rol}
+  src/auth/auth.controller.ts               /auth/login (200), /auth/registro (201), /auth/perfil
+  src/auth/dto/login.dto.ts, registro.dto.ts
+  src/estudiantes/estudiantes.controller.ts CRUD, ParseIntPipe, @Roles('docente') y @HttpCode(204) en DELETE
+  src/estudiantes/estudiantes.service.ts    SQL con parámetros; escrituras dentro de comoUsuario()
+  src/estudiantes/dto/crear-estudiante.dto.ts, actualizar-estudiante.dto.ts
+  src/auditoria/auditoria.controller.ts     @Roles('docente') en la clase, ?limite con DefaultValuePipe
+  src/auditoria/auditoria.service.ts
+  sql/01_esquema.sql                        programas, estudiantes, asignaturas, matriculas, auditoria
+  sql/02_disparadores.sql                   fn_validar_estudiante (BEFORE) y fn_auditar (AFTER) con current_setting
+  sql/03_usuarios.sql                       usuarios con hash bcrypt y rol
+  sql/04_semilla.sql                        datos 3 · 8 · 4 · 16; auditoría de la carga con set_config
+  public/index.html                         consola de pruebas en /
+  scripts/prueba.mjs                        recorrido E01-E21 con códigos esperados (salida real en README.md)
+  scripts/reiniciar-db.mjs                  npm run db:reiniciar
+  test/app.e2e-spec.ts                      25 pruebas e2e
+
+Usuarios semilla: docente@lab.local / Docente.2026 (docente) · estudiante@lab.local / Estudiante.2026 (estudiante)
+Paquete para el aula: ../COM32_S11_nest.zip (sin node_modules, dist, datos ni .env).

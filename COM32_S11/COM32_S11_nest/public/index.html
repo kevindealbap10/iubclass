@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consola NestJS COM32</title>
+<style>
+  :root { --tinta: #121023; --naranja: #E39037; --gris: #5B5A6E; --fondo: #F6F5F2; --ok: #2E7D50; --mal: #B3261E; --linea: #ddd; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, sans-serif; color: var(--tinta); background: var(--fondo); }
+  header { background: var(--tinta); color: #fff; padding: 12px 20px; border-bottom: 4px solid var(--naranja); }
+  header h1 { margin: 0; font-size: 18px; }
+  header p { margin: 2px 0 0; font-size: 13px; color: #d7d6e0; }
+  main { display: grid; grid-template-columns: minmax(320px, 460px) 1fr; gap: 16px; padding: 16px 20px; align-items: start; }
+  section { background: #fff; border: 1px solid var(--linea); border-radius: 8px; padding: 14px; margin-bottom: 16px; }
+  h2 { margin: 0 0 8px; font-size: 15px; }
+  label { display: block; font-size: 13px; color: var(--gris); margin-top: 8px; }
+  input, select, textarea { width: 100%; font: 14px ui-monospace, Consolas, monospace; padding: 6px 8px; border: 1px solid #bbb; border-radius: 6px; }
+  textarea { min-height: 70px; }
+  button { margin-top: 10px; padding: 7px 12px; border: 0; border-radius: 6px; background: var(--naranja); color: var(--tinta); font-weight: 600; cursor: pointer; }
+  button.sec { background: #e7e5ee; }
+  button.peligro { background: #f3d3d0; }
+  .fila { display: flex; gap: 8px; flex-wrap: wrap; }
+  .fila > * { flex: 1; min-width: 0; }
+  pre { margin: 0; white-space: pre-wrap; word-break: break-word; font: 13px/1.4 ui-monospace, Consolas, monospace; max-height: 420px; overflow: auto; }
+  #estado { font-weight: 700; margin-bottom: 6px; font-family: ui-monospace, Consolas, monospace; }
+  .ok { color: var(--ok); } .mal { color: var(--mal); }
+  #carga, .nota { font-size: 12px; color: var(--gris); margin-top: 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--linea); vertical-align: top; }
+  th { color: var(--gris); font-weight: 600; }
+  tbody tr.clic { cursor: pointer; }
+  tbody tr.clic:hover { background: #fbf3e9; }
+  td code { font-size: 12px; }
+  .respuesta { position: sticky; top: 16px; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } .respuesta { position: static; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Consola de pruebas · COM32 S11 · NestJS + PGlite</h1>
+  <p>Cada botón envía una petición a la API de este proyecto y muestra el código HTTP y el cuerpo de la respuesta.</p>
+</header>
+<main>
+  <div>
+    <section>
+      <h2>1 · Inicio de sesión</h2>
+      <div class="fila">
+        <button class="sec" id="usarDocente">Usuario docente</button>
+        <button class="sec" id="usarEstudiante">Usuario estudiante</button>
+      </div>
+      <label for="correo">Correo</label><input id="correo" autocomplete="username" value="docente@lab.local">
+      <label for="clave">Clave</label><input id="clave" type="password" autocomplete="current-password" value="Docente.2026">
+      <div class="fila">
+        <button id="entrar">POST /auth/login</button>
+        <button class="sec" id="perfil">GET /auth/perfil</button>
+      </div>
+      <label for="token">Token que se envía en Authorization: Bearer</label>
+      <textarea id="token"></textarea>
+      <div id="carga"></div>
+      <div class="fila">
+        <button class="sec" id="alterar">Alterar la firma</button>
+        <button class="sec" id="quitar">Quitar el token</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>2 · Estudiantes</h2>
+      <div class="fila">
+        <div><label for="id">id_estudiante</label><input id="id" type="number" value="9"></div>
+        <div><label for="semestre">semestre</label><input id="semestre" type="number" value="1"></div>
+      </div>
+      <label for="nombre">nombre</label><input id="nombre" value="  Estudiante   de   Prueba ">
+      <div class="fila">
+        <div><label for="programa">cod_programa</label>
+          <select id="programa"><option>DSW</option><option>SOP</option><option>RDD</option><option>XYZ</option></select></div>
+        <div><label for="estadoEst">estado</label>
+          <select id="estadoEst"><option value="">(sin enviar)</option><option>ACTIVO</option><option>RETIRADO</option><option>APLAZADO</option></select></div>
+      </div>
+      <div class="fila">
+        <button class="sec" id="listar">GET lista</button>
+        <button class="sec" id="ver">GET :id</button>
+        <button id="crear">POST</button>
+        <button id="editar">PATCH :id</button>
+        <button class="peligro" id="borrar">DELETE :id</button>
+      </div>
+      <p class="nota">PATCH envía solo los campos con valor: deje vacío el nombre para cambiar únicamente el semestre.
+        Haga clic en una fila de la lista para cargarla en el formulario.</p>
+      <table>
+        <thead><tr><th>id</th><th>nombre</th><th>programa</th><th>sem.</th><th>estado</th></tr></thead>
+        <tbody id="tablaEst"></tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>3 · Auditoría (rol docente)</h2>
+      <button id="auditoria">GET /auditoria?limite=20</button>
+      <table style="margin-top:10px">
+        <thead><tr><th>id</th><th>operación</th><th>clave</th><th>usuario</th><th>cambio</th></tr></thead>
+        <tbody id="tablaAud"></tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>4 · Petición libre</h2>
+      <div class="fila">
+        <div style="flex:0 0 110px"><label for="metodo">Método</label>
+          <select id="metodo"><option>GET</option><option>POST</option><option>PATCH</option><option>DELETE</option></select></div>
+        <div><label for="ruta">Ruta</label><input id="ruta" value="/auth/registro"></div>
+      </div>
+      <label for="cuerpo">Cuerpo JSON (POST y PATCH)</label>
+      <textarea id="cuerpo">{ "correo": "nuevo@lab.local", "clave": "Clave.2026" }</textarea>
+      <label><input type="checkbox" id="conToken" checked style="width:auto"> Enviar el token</label>
+      <button id="enviar">Enviar</button>
+    </section>
+  </div>
+
+  <section class="respuesta">
+    <h2>Respuesta</h2>
+    <div id="estado">Sin peticiones.</div>
+    <pre id="respuesta"></pre>
+  </section>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const USUARIOS = {
+    docente: ['docente@lab.local', 'Docente.2026'],
+    estudiante: ['estudiante@lab.local', 'Estudiante.2026'],
+  };
+
+  // Muestra la carga del token: es JSON en base64url y cualquiera puede leerla.
+  // Lo que no se puede es modificarla sin invalidar la firma.
+  function mostrarCarga() {
+    const partes = $('token').value.trim().split('.');
+    if (partes.length !== 3) { $('carga').textContent = ''; return; }
+    try {
+      const c = JSON.parse(atob(partes[1].replace(/-/g, '+').replace(/_/g, '/')));
+      const resta = Math.round(c.exp - Date.now() / 1000);
+      $('carga').textContent = `sub ${c.sub} · correo ${c.correo} · rol ${c.rol} · ` +
+        (resta > 0 ? `vence en ${Math.floor(resta / 60)} min ${resta % 60} s` : `vencido hace ${-resta} s`);
+    } catch { $('carga').textContent = 'La carga del token no es JSON legible.'; }
+  }
+
+  async function enviar(metodo, ruta, cuerpo, conToken = true) {
+    const encabezados = {};
+    if (cuerpo !== undefined) encabezados['Content-Type'] = 'application/json';
+    const token = $('token').value.trim();
+    if (conToken && token) encabezados.Authorization = `Bearer ${token}`;
+    const r = await fetch(ruta, { method: metodo, headers: encabezados, body: cuerpo });
+    const texto = await r.text();
+    let datos = null;
+    try { datos = JSON.parse(texto); } catch { /* 204 sin cuerpo */ }
+    $('estado').textContent = `${metodo} ${ruta} -> ${r.status} ${r.statusText}`;
+    $('estado').className = r.ok ? 'ok' : 'mal';
+    $('respuesta').textContent = datos !== null ? JSON.stringify(datos, null, 2) : (texto || '(sin cuerpo)');
+    return { r, datos };
+  }
+
+  function texto(valor) {
+    return String(valor ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  }
+
+  function usar(rol) {
+    [$('correo').value, $('clave').value] = USUARIOS[rol];
+  }
+
+  // Cuerpo del formulario de estudiantes. En PATCH solo van los campos con valor.
+  function cuerpoEstudiante(parcial) {
+    const datos = {
+      id_estudiante: $('id').value === '' ? undefined : Number($('id').value),
+      nombre: $('nombre').value === '' ? undefined : $('nombre').value,
+      cod_programa: $('programa').value,
+      semestre: $('semestre').value === '' ? undefined : Number($('semestre').value),
+      estado: $('estadoEst').value || undefined,
+    };
+    if (parcial) { delete datos.id_estudiante; delete datos.cod_programa; }
+    return JSON.stringify(datos);
+  }
+
+  function pintarEstudiantes(filas) {
+    $('tablaEst').innerHTML = filas.map((e) =>
+      `<tr class="clic" data-id="${e.id_estudiante}"><td>${e.id_estudiante}</td><td>${texto(e.nombre)}</td>` +
+      `<td>${texto(e.cod_programa)}</td><td>${e.semestre}</td><td>${texto(e.estado)}</td></tr>`).join('');
+    for (const tr of $('tablaEst').querySelectorAll('tr')) {
+      tr.onclick = () => {
+        const e = filas.find((f) => String(f.id_estudiante) === tr.dataset.id);
+        $('id').value = e.id_estudiante; $('nombre').value = e.nombre; $('programa').value = e.cod_programa;
+        $('semestre').value = e.semestre; $('estadoEst').value = e.estado;
+      };
+    }
+  }
+
+  // Resume el cambio de una fila de auditoria: los campos que difieren entre OLD y NEW.
+  function cambio(f) {
+    const antes = f.datos_antes ?? {}, despues = f.datos_despues ?? {};
+    if (f.operacion === 'INSERT') return `<code>${texto(despues.nombre)}</code>`;
+    if (f.operacion === 'DELETE') return `<code>${texto(antes.nombre)}</code>`;
+    return Object.keys(despues).filter((k) => antes[k] !== despues[k])
+      .map((k) => `<code>${k}: ${texto(antes[k])} → ${texto(despues[k])}</code>`).join('<br>') || '(sin cambios)';
+  }
+
+  $('usarDocente').onclick = () => usar('docente');
+  $('usarEstudiante').onclick = () => usar('estudiante');
+  $('entrar').onclick = async () => {
+    const cuerpo = JSON.stringify({ correo: $('correo').value, clave: $('clave').value });
+    const { r, datos } = await enviar('POST', '/auth/login', cuerpo, false);
+    if (r.ok) { $('token').value = datos.access_token; mostrarCarga(); }
+  };
+  $('perfil').onclick = () => enviar('GET', '/auth/perfil');
+  $('alterar').onclick = () => {
+    const t = $('token').value.trim();
+    if (t) $('token').value = t.slice(0, -2) + (t.endsWith('AA') ? 'BB' : 'AA');
+  };
+  $('quitar').onclick = () => { $('token').value = ''; mostrarCarga(); };
+  $('token').oninput = mostrarCarga;
+
+  $('listar').onclick = async () => {
+    const { r, datos } = await enviar('GET', '/estudiantes');
+    if (r.ok) pintarEstudiantes(datos);
+  };
+  $('ver').onclick = () => enviar('GET', `/estudiantes/${$('id').value}`);
+  $('crear').onclick = () => enviar('POST', '/estudiantes', cuerpoEstudiante(false));
+  $('editar').onclick = () => enviar('PATCH', `/estudiantes/${$('id').value}`, cuerpoEstudiante(true));
+  $('borrar').onclick = () => enviar('DELETE', `/estudiantes/${$('id').value}`);
+
+  $('auditoria').onclick = async () => {
+    const { r, datos } = await enviar('GET', '/auditoria?limite=20');
+    $('tablaAud').innerHTML = r.ok ? datos.map((f) =>
+      `<tr><td>${f.id_auditoria}</td><td>${f.operacion}</td><td>${texto(f.clave)}</td>` +
+      `<td>${texto(f.usuario)}</td><td>${cambio(f)}</td></tr>`).join('') : '';
+  };
+
+  $('enviar').onclick = () => {
+    const m = $('metodo').value;
+    const cuerpo = (m === 'POST' || m === 'PATCH') ? $('cuerpo').value : undefined;
+    enviar(m, $('ruta').value, cuerpo, $('conToken').checked);
+  };
+  setInterval(mostrarCarga, 5000);
+</script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+{
+  "name": "com32-s11-nest",
+  "version": "1.0.0",
+  "description": "COM32 S11 · API NestJS con guards, pipes y filtros sobre PGlite (PostgreSQL en WASM) con disparadores de validación y auditoría",
+  "private": true,
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/main.js",
+    "start:dev": "node --watch -r ts-node/register src/main.ts",
+    "test:e2e": "node --test -r ts-node/register test/app.e2e-spec.ts",
+    "prueba": "node scripts/prueba.mjs",
+    "db:reiniciar": "node scripts/reiniciar-db.mjs"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "0.6.1",
+    "@nestjs/common": "11.2.12",
+    "@nestjs/core": "11.2.12",
+    "@nestjs/jwt": "11.0.2",
+    "@nestjs/platform-express": "11.2.12",
+    "bcryptjs": "3.0.3",
+    "class-transformer": "0.5.1",
+    "class-validator": "0.15.1",
+    "dotenv": "18.0.10",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2"
+  },
+  "devDependencies": {
+    "@nestjs/testing": "11.2.12",
+    "@types/express": "5.0.6",
+    "@types/node": "24.19.4",
+    "@types/supertest": "7.2.1",
+    "supertest": "7.3.2",
+    "ts-node": "10.9.2",
+    "typescript": "5.9.3"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

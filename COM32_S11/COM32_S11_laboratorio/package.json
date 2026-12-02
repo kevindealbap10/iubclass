@@ -1,0 +1,20 @@
+{
+  "name": "com32-s11-laboratorio",
+  "version": "1.0.0",
+  "description": "COM32 S11 · Servidor Express con middleware de autenticación y CRUD sobre Supabase con disparadores de auditoría",
+  "type": "module",
+  "main": "src/servidor.js",
+  "scripts": {
+    "start": "node src/servidor.js",
+    "dev": "node --watch src/servidor.js",
+    "prueba": "node scripts/prueba.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.109.0",
+    "dotenv": "18.0.10",
+    "express": "5.3.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
