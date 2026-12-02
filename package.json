@@ -8,7 +8,8 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "serve:ssr:iubClase": "node dist/iubClase/server/server.mjs",
-    "api": "node api/servidor.mjs"
+    "api": "node api/servidor.mjs",
+    "api:nest": "npm --prefix api-nest run start:dev"
   },
   "private": true,
   "packageManager": "npm@11.19.0",
