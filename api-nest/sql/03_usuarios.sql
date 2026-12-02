@@ -1,5 +1,5 @@
 /* =============================================================================
-   COM32 · Sesión S11 · Laboratorio NestJS
+   COM30 · Sesión S11 · Laboratorio NestJS
    03_usuarios.sql · Usuarios de la API y su rol
    -----------------------------------------------------------------------------
    La contraseña nunca se guarda: se guarda su hash bcrypt (60 caracteres).

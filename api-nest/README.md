@@ -1,4 +1,4 @@
-# COM32 · Sesión S11 · Laboratorio NestJS con PGlite
+# COM30 · Sesión S11 · Laboratorio NestJS con PGlite
 
 Programación en Base de Datos · Institución Universitaria de Barranquilla · 2026-III
 Docente: Kevin Erney De Alba Pomárico · kerneydealba@unibarranquilla.edu.co
@@ -86,8 +86,8 @@ DELETE con el correo del usuario autenticado, la operación y la fila antes y de
 1. Abra <https://stackblitz.com> e inicie sesión con GitHub.
 2. Cree un proyecto **Node.js** en blanco (**New project** > **Node.js**, o la dirección
    <https://node.new>). Borre los archivos de ejemplo que trae.
-3. Descomprima `COM32_S11_nest.zip` en su equipo y arrastre el **contenido** de la carpeta
-   `COM32_S11_nest` (no la carpeta misma) al explorador de archivos de StackBlitz. Debe quedar
+3. Descomprima `COM30_S11_nest.zip` en su equipo y arrastre el **contenido** de la carpeta
+   `COM30_S11_nest` (no la carpeta misma) al explorador de archivos de StackBlitz. Debe quedar
    `package.json` en la raíz del proyecto.
 4. En la terminal de StackBlitz:
 
@@ -100,7 +100,7 @@ DELETE con el correo del usuario autenticado, la operación y la fila antes y de
 
    ```
    [DbService] Base PGlite creada en ./datos/pglite con 01_esquema.sql, 02_disparadores.sql, ...
-   [main] Servidor COM32 S11 (NestJS) escuchando en http://localhost:3000
+   [main] Servidor COM30 S11 (NestJS) escuchando en http://localhost:3000
    ```
 
 5. La vista previa abre la consola de pruebas. Si no se abre, use el ícono de vista previa del puerto
@@ -229,7 +229,7 @@ ningún error.
 |---|---|---|
 | `Error: listen EADDRINUSE: address already in use :::3000` | Otro proceso usa el puerto: otra terminal con el servidor, u otro proyecto | Detenga el otro servidor con Ctrl+C, o use otro puerto (`PORT`) |
 | `Error: Cannot find module 'ts-node/register'` | Se ejecutó `npm run start:dev` sin `npm install` | Ejecute `npm install` en la carpeta que contiene `package.json` |
-| `npm error enoent Could not read package.json` | Se arrastró la carpeta completa y `package.json` quedó un nivel abajo | Arrastre el contenido de la carpeta, o ejecute `cd COM32_S11_nest` |
+| `npm error enoent Could not read package.json` | Se arrastró la carpeta completa y `package.json` quedó un nivel abajo | Arrastre el contenido de la carpeta, o ejecute `cd COM30_S11_nest` |
 | 401 `Falta el encabezado Authorization: Bearer <token>` | No se inició sesión, o se quitó el token | `POST /auth/login` y enviar el token en `Authorization` |
 | 401 `Token vencido: inicie sesión de nuevo` | Pasaron más de 30 minutos desde el inicio de sesión | Iniciar sesión otra vez |
 | 401 `Token inválido: la firma no coincide` | El token se alteró, o el servidor se reinició con otro `JWT_SECRETO` | Iniciar sesión otra vez |
@@ -243,7 +243,7 @@ ningún error.
 
 ## Equivalencias con el laboratorio Express
 
-| Laboratorio Express (`COM32_S11_laboratorio`) | Este laboratorio NestJS |
+| Laboratorio Express (`COM30_S11_laboratorio`) | Este laboratorio NestJS |
 |---|---|
 | `app.use(registrarPeticiones)` | `RegistroMiddleware` aplicado en `AppModule.configure()` |
 | `router.use(autenticar)` en cada archivo de rutas | `JwtAuthGuard` global con `APP_GUARD`; excepciones con `@Publico()` |

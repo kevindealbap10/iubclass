@@ -1,5 +1,5 @@
 /* =============================================================================
-   COM32 · Programación en Base de Datos · Sesión S11 · Laboratorio NestJS
+   COM30 · Programación con Frameworks para Web · Sesión S11 · Laboratorio NestJS
    01_esquema.sql · Tablas del esquema académico y tabla de auditoría
    PGlite (PostgreSQL compilado a WebAssembly) · jueves 3 de diciembre de 2026
    -----------------------------------------------------------------------------
@@ -13,7 +13,7 @@
    vuelve a crear.
 
    Son las mismas tablas del laboratorio Express con Supabase
-   (COM32_S11_laboratorio/sql/postgres_01_esquema.sql). En PGlite no hay roles
+   (COM30_S11_laboratorio/sql/postgres_01_esquema.sql). En PGlite no hay roles
    anon ni authenticated ni API PostgREST: el único usuario de la base es
    postgres y la seguridad la aplica el servidor Nest con sus guards.
    ========================================================================== */

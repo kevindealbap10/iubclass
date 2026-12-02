@@ -1,5 +1,5 @@
 /* =============================================================================
-   COM32 · Sesión S11 · Laboratorio NestJS
+   COM30 · Sesión S11 · Laboratorio NestJS
    04_semilla.sql · Datos de prueba
    -----------------------------------------------------------------------------
    Los mismos datos del laboratorio Express y de APEX (Corte 2):

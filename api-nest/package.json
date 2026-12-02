@@ -1,7 +1,7 @@
 {
-  "name": "com32-s11-nest",
+  "name": "com30-s11-nest",
   "version": "1.0.0",
-  "description": "COM32 S11 · API NestJS con guards, pipes y filtros sobre PGlite (PostgreSQL en WASM) con disparadores de validación y auditoría",
+  "description": "COM30 S11 · API NestJS con guards, pipes y filtros sobre PGlite (PostgreSQL en WASM) con disparadores de validación y auditoría",
   "private": true,
   "scripts": {
     "build": "tsc -p tsconfig.build.json",

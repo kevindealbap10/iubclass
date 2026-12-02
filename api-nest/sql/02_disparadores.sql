@@ -1,5 +1,5 @@
 /* =============================================================================
-   COM32 · Sesión S11 · Laboratorio NestJS
+   COM30 · Sesión S11 · Laboratorio NestJS
    02_disparadores.sql · Disparadores de validación y de auditoría
    PGlite (PostgreSQL en WebAssembly, con PL/pgSQL habilitado)
    -----------------------------------------------------------------------------
@@ -8,7 +8,7 @@
      2. el DISPARADOR (CREATE TRIGGER), que dice sobre qué tabla, en qué
         momento (BEFORE o AFTER), con qué evento y con qué nivel la ejecuta.
    ORACLE: el código va dentro del propio CREATE TRIGGER. Ver
-   COM32_S11_laboratorio/sql/oracle_01_disparadores.sql.
+   COM30_S11_laboratorio/sql/oracle_01_disparadores.sql.
 
    Disparadores de la clase (tabla estudiantes):
      trg_estudiantes_validar  BEFORE INSERT OR UPDATE · FOR EACH ROW
