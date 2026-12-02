@@ -261,3 +261,18 @@ ningún error.
 | `auth.jwt() ->> 'email'` en el disparador | `current_setting('app.usuario', true)` declarado por `DbService.comoUsuario()` |
 | Políticas RLS y GRANT (`postgres_03_seguridad.sql`) | Guards en el servidor; la base tiene un solo usuario |
 | `PUT /api/estudiantes/:id` | `PATCH /estudiantes/:id` (actualización parcial) |
+
+
+## Ver la base con un cliente gráfico (DBeaver)
+
+Al arrancar, el backend abre también el protocolo de PostgreSQL sobre la misma base PGlite
+(paquete `@electric-sql/pglite-socket`). La consola muestra la línea
+«PostgreSQL para DBeaver en 127.0.0.1:5433».
+
+En DBeaver: Nueva conexión › PostgreSQL › host `127.0.0.1`, puerto `5433`, base `postgres`,
+usuario `postgres`, sin contraseña; en la pestaña SSL, desactivado. Las tablas están en el esquema
+`public`: `estudiantes`, `auditoria`, `usuarios`, `programas`, `asignaturas`, `matriculas`.
+Cada cambio hecho desde Angular aparece en `auditoria` con el correo de quien lo hizo.
+
+`PG_PUERTO=0` desactiva este puerto; `PG_PUERTO=5440` lo cambia. Mientras DBeaver está conectado,
+la API sigue funcionando: PGlite atiende las consultas de ambos en orden.
